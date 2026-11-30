@@ -85,10 +85,10 @@
     <div class="rule"></div>
 
     <div class="mono" id="place">San Giuseppe di Cassola</div>
-    <div id="temp">--&deg;C</div>
+    <div id="temp">--&deg;</div>
     <div id="cond">&nbsp;</div>
     <div class="mono" id="det">
-      <span>min <b id="mn">--</b>&deg;C &middot; max <b id="mx">--</b>&deg;C</span>
+      <span>min <b id="mn">--</b>&deg; &middot; max <b id="mx">--</b>&deg;</span>
       <span>vento <b id="wind">--</b> km/h</span>
       <span>alba <b id="sr">--</b> &middot; tramonto <b id="ss">--</b></span>
     </div>
@@ -186,7 +186,7 @@ function weather() {
     "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=5";
   getJSON(u, function (r) {
     var c = r.current, dl = r.daily;
-    $("temp").innerHTML = Math.round(c.temperature_2m) + "&deg;C";
+    $("temp").innerHTML = Math.round(c.temperature_2m) + "&deg;";
     $("cond").innerHTML = WMO[c.weather_code] || "";
     $("mn").innerHTML = Math.round(dl.temperature_2m_min[0]);
     $("mx").innerHTML = Math.round(dl.temperature_2m_max[0]);
