@@ -12,8 +12,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Crimson+Text:ital,wght@0,400;1,400&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   /* palette dal sito: minimal-warm */
-  :root { --bg: #f7f1e6; --ink: #2b2925; --soft: #8c8577; --line: #e2d8c4; --accent: #ed6f5c; }
-  body.night { --bg: #1a1a1a; --ink: #d0d0d0; --soft: #77736b; --line: #2e2e2e; --accent: #f08e7c; }
+  :root { --bg: #f7f1e6; --ink: #2b2925; --soft: #8c8577; --line: #e2d8c4;
+    --accent: #2f8f8a; --accent2: #8e6fa8; --accent3: #4f8fc0; }
+  body.night { --bg: #1a1a1a; --ink: #e8e4dc; --soft: #b3aea3; --line: #3b3b3b;
+    --accent: #6fd3c9; --accent2: #c3a3dc; --accent3: #8ec1ee; }
 
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body {
@@ -30,7 +32,7 @@
 
   .mono { font-family: "JetBrains Mono", Menlo, monospace; font-size: 1.7vmin; letter-spacing: 0.2em; text-transform: uppercase; color: var(--soft); }
   #greet { font-family: "JetBrains Mono", Menlo, monospace; font-size: 2.6vmin; letter-spacing: 0.04em; color: var(--soft); margin-bottom: 1.4vmin; }
-  #greet b { font-weight: 400; color: var(--accent); }
+  #greet b { font-weight: 400; color: var(--accent2); }
 
   #mode { position: fixed; right: 2.2vmin; bottom: 2.2vmin; width: 4.6vmin; height: 4.6vmin; padding: 0.9vmin; box-sizing: border-box;
     background: none; border: 0; color: var(--soft); opacity: 0.55; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -46,7 +48,7 @@
 
   #place { margin-bottom: 2vmin; }
   #temp { font-family: "Playfair Display", Georgia, serif; font-size: 12vmin; line-height: 1; }
-  #cond { font-style: italic; font-size: 4vmin; color: var(--accent); margin-top: 1vmin; }
+  #cond { font-style: italic; font-size: 4vmin; color: var(--accent3); margin-top: 1vmin; }
   #det { margin-top: 3vmin; line-height: 2.2; }
   #det span { margin: 0 1.2vmin; white-space: nowrap; }
 
@@ -58,7 +60,7 @@
   .day .n { width: 28%; font-family: "Playfair Display", Georgia, serif; font-style: italic; }
   .day .c { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; color: var(--soft); font-style: italic; font-size: 2.7vmin; }
   .day .t { width: 22%; text-align: right; }
-  .day .r { width: 16%; text-align: right; color: var(--accent); font-size: 2.6vmin; }
+  .day .r { width: 16%; text-align: right; color: var(--accent3); font-size: 2.6vmin; }
   .big { font-family: "Playfair Display", Georgia, serif; font-size: 5vmin; line-height: 1.1; }
   .sub { font-style: italic; font-size: 2.9vmin; color: var(--soft); margin-top: 0.4vmin; }
   .cols { display: -webkit-box; display: -webkit-flex; display: flex; }
@@ -66,6 +68,10 @@
   .cnt + .cnt { border-left: 1px solid var(--line); padding-left: 3vmin; }
   .num { font-family: "Playfair Display", Georgia, serif; font-size: 7.5vmin; line-height: 1; }
   .cnt .mono { margin: 0.8vmin 0 0; }
+  #moon path { fill: var(--accent2); fill-opacity: 0.85; }
+  #particles { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  #wrap { position: relative; z-index: 1; }
+  #mode { z-index: 2; }
   .twin { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
   .twin svg { width: 9vmin; height: 9vmin; margin-right: 3vmin; -webkit-flex-shrink: 0; flex-shrink: 0; }
 
@@ -81,6 +87,7 @@
 </style>
 </head>
 <body>
+<div id="particles"></div>
 <div id="wrap">
   <div id="main">
     <div id="greet">&nbsp;</div>
@@ -130,6 +137,7 @@
   <svg viewBox="0 0 24 24"><path class="glass" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
 </button>
 
+<script src="particles.min.js"></script>
 <script>
 var LAT = 45.7333, LON = 11.7833;   // Cassola (VI)
 var NIGHT_FROM = 21, NIGHT_TO = 7;  // tema scuro automatico
@@ -167,6 +175,30 @@ function tick() {
 
 // tema: automatico per orario; il tasto lampadina lo inverte
 // finche' l'orario non cambia stato (poi torna automatico)
+function setTheme(night) {
+  var was = document.body.className === "night";
+  document.body.className = night ? "night" : "";
+  if (night !== was || !window.pjsReady) initParticles(night);
+}
+function initParticles(night) {
+  if (typeof particlesJS === "undefined") return;
+  try { if (window.pJSDom && pJSDom.length) { pJSDom[0].pJS.fn.vendors.destroypJS(); pJSDom = []; } } catch (e) {}
+  var cols = night ? ["#6fd3c9", "#c3a3dc", "#8ec1ee"] : ["#2f8f8a", "#8e6fa8", "#4f8fc0"];
+  particlesJS("particles", {
+    particles: {
+      number: { value: 36, density: { enable: true, value_area: 900 } },
+      color: { value: cols },
+      shape: { type: "circle" },
+      opacity: { value: night ? 0.45 : 0.4, random: true },
+      size: { value: 3, random: true },
+      line_linked: { enable: true, distance: 150, color: cols[0], opacity: night ? 0.2 : 0.22, width: 1 },
+      move: { enable: true, speed: 0.7, direction: "none", random: true, straight: false, out_mode: "out" }
+    },
+    interactivity: { events: { onhover: { enable: false }, onclick: { enable: false } } },
+    retina_detect: false
+  });
+  window.pjsReady = true;
+}
 function autoNight() { var h = new Date().getHours(); return h >= NIGHT_FROM || h < NIGHT_TO; }
 var memOverride = null;
 function readOverride() {
@@ -177,14 +209,14 @@ function readOverride() {
 function applyTheme() {
   var o = readOverride();
   var night = (o === null) ? autoNight() : o;
-  document.body.className = night ? "night" : "";
+  setTheme(night);
 }
 $("mode").addEventListener("click", function (ev) {
   ev.stopPropagation();
   var night = document.body.className === "night";
   memOverride = { night: !night, auto: autoNight() };
   try { localStorage.setItem("themeOverride", JSON.stringify(memOverride)); } catch (e) {}
-  document.body.className = night ? "" : "night";
+  setTheme(!night);
 });
 
 function weather() {
@@ -239,7 +271,7 @@ function moon() {
   var rx = Math.abs(k) * 18, wax = p < 0.5;
   var outer = wax ? 1 : 0, inner = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
   var svg = '<circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1"/>' +
-    '<path fill="#ed6f5c" fill-opacity="0.85" d="M20 2 A18 18 0 0 ' + outer + ' 20 38 A' + rx.toFixed(2) + ' 18 0 0 ' + inner + ' 20 2 Z"/>';
+    '<path d="M20 2 A18 18 0 0 ' + outer + ' 20 38 A' + rx.toFixed(2) + ' 18 0 0 ' + inner + ' 20 2 Z"/>';
   $("moon").innerHTML = svg;
 }
 
