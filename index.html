@@ -61,6 +61,12 @@
   .day .r { width: 16%; text-align: right; color: var(--accent); font-size: 2.6vmin; }
   .big { font-family: "Playfair Display", Georgia, serif; font-size: 5vmin; line-height: 1.1; }
   .sub { font-style: italic; font-size: 2.9vmin; color: var(--soft); margin-top: 0.4vmin; }
+  #xsub { margin: 0 0 1.8vmin; }
+  .cols { display: -webkit-box; display: -webkit-flex; display: flex; }
+  .cnt { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; }
+  .cnt + .cnt { border-left: 1px solid var(--line); padding-left: 3vmin; }
+  .num { font-family: "Playfair Display", Georgia, serif; font-size: 7.5vmin; line-height: 1; }
+  .cnt .mono { margin: 0.8vmin 0 0; }
   .twin { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
   .twin svg { width: 9vmin; height: 9vmin; margin-right: 3vmin; -webkit-flex-shrink: 0; flex-shrink: 0; }
 
@@ -113,8 +119,11 @@
     </div>
     <div class="panel">
       <div class="mono">fine delle lezioni</div>
-      <div class="big" id="xmas">--</div>
-      <div class="sub" id="xsub">&nbsp;</div>
+      <div class="sub" id="xsub">al 9 giugno 2027</div>
+      <div class="cols" id="xcols">
+        <div class="cnt"><div class="num" id="xw">--</div><div class="mono">settimane</div></div>
+        <div class="cnt"><div class="num" id="xd">--</div><div class="mono">giorni</div></div>
+      </div>
     </div>
   </div>
 </div>
@@ -237,18 +246,18 @@ function moon() {
 }
 
 var END = new Date(2027, 5, 9);   // ultimo giorno di scuola: 9 giugno 2027
-function xmas() {
+function school() {
   var n = new Date();
   var days = Math.round((END - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
-  var out;
-  if (days < 0) out = "buone vacanze";
-  else if (days === 0) out = "oggi!";
-  else {
-    var w = Math.floor(days / 7), d = days % 7;
-    out = (w ? w + (w === 1 ? " settimana" : " settimane") : "") + (w && d ? " e " : "") + (d ? d + (d === 1 ? " giorno" : " giorni") : "");
+  if (days > 0) {
+    $("xw").innerHTML = Math.floor(days / 7);
+    $("xd").innerHTML = days % 7;
+    $("xsub").innerHTML = "al 9 giugno 2027";
+    $("xcols").style.display = "";
+  } else {
+    $("xsub").innerHTML = days === 0 ? "oggi!" : "buone vacanze";
+    $("xcols").style.display = "none";
   }
-  $("xmas").innerHTML = out;
-  $("xsub").innerHTML = days > 0 ? "al 9 giugno 2027" : "&nbsp;";
 }
 
 // tocco: schermo intero dove supportato
@@ -261,7 +270,7 @@ document.body.addEventListener("click", function () {
 tick(); setInterval(tick, 5000);
 weather(); setInterval(weather, 15 * 60 * 1000);
 air(); setInterval(air, 60 * 60 * 1000);
-moon(); xmas(); setInterval(function () { moon(); xmas(); }, 60 * 60 * 1000);
+moon(); school(); setInterval(function () { moon(); school(); }, 60 * 60 * 1000);
 setTimeout(function () { location.reload(); }, 6 * 3600 * 1000);
 </script>
 </body>
