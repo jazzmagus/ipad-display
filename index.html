@@ -61,7 +61,6 @@
   .day .r { width: 16%; text-align: right; color: var(--accent); font-size: 2.6vmin; }
   .big { font-family: "Playfair Display", Georgia, serif; font-size: 5vmin; line-height: 1.1; }
   .sub { font-style: italic; font-size: 2.9vmin; color: var(--soft); margin-top: 0.4vmin; }
-  #xsub { margin: 0 0 1.8vmin; }
   .cols { display: -webkit-box; display: -webkit-flex; display: flex; }
   .cnt { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; }
   .cnt + .cnt { border-left: 1px solid var(--line); padding-left: 3vmin; }
@@ -118,8 +117,7 @@
       </div>
     </div>
     <div class="panel">
-      <div class="mono">fine delle lezioni</div>
-      <div class="sub" id="xsub">al 9 giugno 2027</div>
+      <div class="mono">fine delle lezioni &middot; <span id="xsub">9 giugno 2027</span></div>
       <div class="cols" id="xcols">
         <div class="cnt"><div class="num" id="xw">--</div><div class="mono">settimane</div></div>
         <div class="cnt"><div class="num" id="xd">--</div><div class="mono">giorni</div></div>
@@ -252,7 +250,7 @@ function school() {
   if (days > 0) {
     $("xw").innerHTML = Math.floor(days / 7);
     $("xd").innerHTML = days % 7;
-    $("xsub").innerHTML = "al 9 giugno 2027";
+    $("xsub").innerHTML = "9 giugno 2027";
     $("xcols").style.display = "";
   } else {
     $("xsub").innerHTML = days === 0 ? "oggi!" : "buone vacanze";
