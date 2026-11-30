@@ -112,9 +112,9 @@
       </div>
     </div>
     <div class="panel">
-      <div class="mono">natale</div>
+      <div class="mono">fine delle lezioni</div>
       <div class="big" id="xmas">--</div>
-      <div class="sub">giorni al 25 dicembre</div>
+      <div class="sub" id="xsub">&nbsp;</div>
     </div>
   </div>
 </div>
@@ -236,11 +236,19 @@ function moon() {
   $("moon").innerHTML = svg;
 }
 
+var END = new Date(2027, 5, 9);   // ultimo giorno di scuola: 9 giugno 2027
 function xmas() {
-  var n = new Date(), t = new Date(n.getFullYear(), 11, 25);
-  if (n > new Date(n.getFullYear(), 11, 26)) t = new Date(n.getFullYear() + 1, 11, 25);
-  var days = Math.ceil((t - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
-  $("xmas").innerHTML = days === 0 ? "oggi!" : days;
+  var n = new Date();
+  var days = Math.round((END - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000);
+  var out;
+  if (days < 0) out = "buone vacanze";
+  else if (days === 0) out = "oggi!";
+  else {
+    var w = Math.floor(days / 7), d = days % 7;
+    out = (w ? w + (w === 1 ? " settimana" : " settimane") : "") + (w && d ? " e " : "") + (d ? d + (d === 1 ? " giorno" : " giorni") : "");
+  }
+  $("xmas").innerHTML = out;
+  $("xsub").innerHTML = days > 0 ? "al 9 giugno 2027" : "&nbsp;";
 }
 
 // tocco: schermo intero dove supportato
