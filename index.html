@@ -33,6 +33,10 @@
   .mono { font-family: "JetBrains Mono", Menlo, monospace; font-size: 1.7vmin; letter-spacing: 0.2em; text-transform: uppercase; color: var(--soft); }
   #greet { font-family: "JetBrains Mono", Menlo, monospace; font-size: 2.6vmin; letter-spacing: 0.04em; color: var(--soft); margin-bottom: 1.4vmin; }
   #greet b { font-weight: 400; color: var(--accent2); }
+  #quote { max-width: 88%; margin: 0 auto 2.4vmin; font-style: italic; font-size: 2.5vmin; line-height: 1.35; color: var(--soft); }
+  #quote span { display: block; margin-top: 0.6vmin; font-style: normal; font-family: "JetBrains Mono", Menlo, monospace; font-size: 1.5vmin; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+  #credit { position: fixed; left: 2.2vmin; bottom: 2vmin; z-index: 2; font-family: "JetBrains Mono", Menlo, monospace; font-size: 1.2vmin; letter-spacing: 0.08em; color: var(--soft); opacity: 0.5; }
+  #credit a { color: inherit; text-decoration: none; }
 
   #mode { position: fixed; right: 2.2vmin; bottom: 2.2vmin; width: 4.6vmin; height: 4.6vmin; padding: 0.9vmin; box-sizing: border-box;
     background: none; border: 0; color: var(--soft); opacity: 0.55; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -91,6 +95,7 @@
 <div id="wrap">
   <div id="main">
     <div id="greet">&nbsp;</div>
+    <div id="quote"></div>
     <div id="time"><span id="hh">--</span><span id="colon">:</span><span id="mm">--</span></div>
     <div id="date">&nbsp;</div>
 
@@ -133,7 +138,9 @@
   </div>
 </div>
 
-<button id="mode" type="button" aria-label="Cambia tema chiaro/scuro">
+<div id="credit"><a href="https://zenquotes.io/">Inspirational quotes provided by ZenQuotes API</a></div>
+
+<button id="mode"type="button" aria-label="Cambia tema chiaro/scuro">
   <svg viewBox="0 0 24 24"><path class="glass" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>
 </button>
 
@@ -168,9 +175,41 @@ function tick() {
   $("hh").innerHTML = p2(h);
   $("mm").innerHTML = p2(d.getMinutes());
   $("date").innerHTML = DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
-  var g = h < 6 ? "Buonanotte" : h < 13 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : h < 22 ? "Buonasera" : "Buonanotte";
-  $("greet").innerHTML = g + " <b>Diego</b>";
+  $("greet").innerHTML = greeting(d) + " <b>Diego</b>";
   applyTheme();
+}
+
+// saluto del giorno: uno per giorno, in loop sulla lista
+var GREETINGS = ["Buongiorno", "Hello", "Bonjour", "Guten Morgen", "Buenos días", "Bom dia", "Goedemorgen",
+  "God morgon", "God morgen", "Hyvää huomenta", "Dzień dobry", "Dobré ráno", "Jó reggelt", "Bună dimineața",
+  "Καλημέρα", "Доброе утро", "Добрий ранок", "Günaydın", "Salam", "Namaste", "Shalom", "Jambo",
+  "Sawubona", "Dobro jutro", "Labrīt", "Labas rytas", "Tere hommikust", "Bonan matenon", "Bon dia",
+  "Bondì", "Mandi", "Aloha", "Kia ora", "G'day", "こんにちは", "안녕하세요", "你好", "Selamat pagi"];
+function greeting(d) {
+  var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  return GREETINGS[day % GREETINGS.length];
+}
+
+// citazione del giorno: ZenQuotes tramite funzione Netlify (CORS), una volta al giorno, con cache locale
+function quoteShow(q) {
+  var el = $("quote");
+  el.textContent = "“" + q.q + "”";
+  var s = document.createElement("span");
+  s.textContent = q.a;
+  el.appendChild(s);
+}
+function quote() {
+  var d = new Date(), key = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+  var c = null;
+  try { c = JSON.parse(localStorage.getItem("quoteDay")); } catch (e) {}
+  if (c && c.q) quoteShow(c);
+  if (c && c.date === key) return;
+  getJSON("/.netlify/functions/quote", function (r) {
+    if (!r || !r.q) return;
+    r.date = key;
+    try { localStorage.setItem("quoteDay", JSON.stringify(r)); } catch (e) {}
+    quoteShow(r);
+  });
 }
 
 // tema: automatico per orario; il tasto lampadina lo inverte
@@ -300,6 +339,7 @@ document.body.addEventListener("click", function () {
 tick(); setInterval(tick, 5000);
 weather(); setInterval(weather, 15 * 60 * 1000);
 air(); setInterval(air, 60 * 60 * 1000);
+quote(); setInterval(quote, 60 * 60 * 1000);
 moon(); school(); setInterval(function () { moon(); school(); }, 60 * 60 * 1000);
 setTimeout(function () { location.reload(); }, 6 * 3600 * 1000);
 </script>
