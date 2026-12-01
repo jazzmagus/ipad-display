@@ -190,7 +190,7 @@ function greeting(d) {
   return GREETINGS[day % GREETINGS.length];
 }
 
-// citazione del giorno: ZenQuotes tramite funzione Netlify (CORS), una volta al giorno, con cache locale
+// citazione del giorno: quote.json aggiornato ogni giorno da una GitHub Action (ZenQuotes)
 function quoteShow(q) {
   var el = $("quote");
   el.textContent = "“" + q.q + "”";
@@ -199,14 +199,11 @@ function quoteShow(q) {
   el.appendChild(s);
 }
 function quote() {
-  var d = new Date(), key = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
   var c = null;
   try { c = JSON.parse(localStorage.getItem("quoteDay")); } catch (e) {}
   if (c && c.q) quoteShow(c);
-  if (c && c.date === key) return;
-  getJSON("/.netlify/functions/quote", function (r) {
+  getJSON("quote.json?d=" + new Date().toISOString().slice(0, 10), function (r) {
     if (!r || !r.q) return;
-    r.date = key;
     try { localStorage.setItem("quoteDay", JSON.stringify(r)); } catch (e) {}
     quoteShow(r);
   });

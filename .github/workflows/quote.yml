@@ -1,0 +1,23 @@
+name: Citazione del giorno
+on:
+  schedule:
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  quote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scarica da ZenQuotes
+        run: |
+          curl -fsS --retry 3 https://zenquotes.io/api/today \
+            | jq -e '{q: .[0].q, a: .[0].a, date: (now | strftime("%Y-%m-%d"))}' > quote.json.new
+          mv quote.json.new quote.json
+      - name: Commit se cambiata
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add quote.json
+          git diff --cached --quiet || (git commit -m "Citazione del giorno" && git push)
