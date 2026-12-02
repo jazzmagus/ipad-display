@@ -1,7 +1,9 @@
 name: Citazione del giorno
 on:
   schedule:
-    - cron: "30 0 * * *"
+    - cron: "17 0 * * *"
+    - cron: "43 3 * * *"
+    - cron: "19 5 * * *"
   workflow_dispatch:
 permissions:
   contents: write
